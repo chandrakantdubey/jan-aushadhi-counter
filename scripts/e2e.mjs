@@ -241,6 +241,15 @@ async function main() {
       await tab.waitFor(`navigator.serviceWorker.getRegistration().then((r) => !!r && !!r.active)`, "the service worker");
     });
 
+    await step("a long answer never covers the chat's Send button", async () => {
+      await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+      await tab.submitStrip({ salt: "Metformin", strength: "", pack: "", price: "", "per-month": "" });
+      for (const id of ["ns-send", "ns-input"]) {
+        const hit = await tab.eval(`(() => { const el = document.getElementById("${id}"); el.scrollIntoView({ block: "center", behavior: "instant" }); const r = el.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return top === el || el.contains(top) ? "clear" : (top?.closest("section")?.id ?? top?.tagName); })()`);
+        assert.equal(hit, "clear", `#${id} is covered by ${hit}`);
+      }
+    });
+
     await step("no horizontal scroll at phone width, and the page has no script errors", async () => {
       await cdp.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
       await tab.submitStrip({ salt: "Metformin", strength: "", pack: "", price: "", "per-month": "" });

@@ -71,7 +71,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--paper);
@@ -112,11 +112,12 @@ code { background: var(--brand-soft); padding: 1px 6px; border-radius: 5px; font
 .fine { font-size: 0.9rem !important; opacity: 0.85 !important; }
 
 main { padding: 24px 0 8px; }
-.grid { display: grid; gap: 18px; grid-template-columns: 1fr; align-items: start; }
+.grid, .pair { display: grid; gap: 18px; grid-template-columns: 1fr; align-items: start; }
 @media (min-width: 940px) {
   .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .grid .wide { grid-column: 1 / -1; }
-  .sticky { position: sticky; top: 76px; }
+  .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pair .sticky { position: sticky; top: 76px; }
 }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); min-width: 0; }
 .card > h2 { margin-bottom: 4px; }
@@ -219,7 +220,6 @@ details > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 @media (prefers-reduced-motion: no-preference) {
   button, .suggest li { transition: background-color 0.12s, color 0.12s; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 @media print {
   body { background: #fff; color: #000; }

@@ -2,7 +2,7 @@
 // Pages, scripts and data use the network first, so an update is picked up as soon as there is
 // a connection. Brand files, which never change within a version, use the cache first. Calls to
 // other origins (the AI provider, the partner site) are never touched.
-const VERSION = "3fd1c3486f12";
+const VERSION = "8acd1c12fad0";
 const CACHE = `janaushadhi-${VERSION}`;
 const PRECACHE = [
   "./",
