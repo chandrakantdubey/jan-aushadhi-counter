@@ -75,6 +75,7 @@
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "get_counter_state",
+      "find_brand",
       "find_price",
       "save_row",
       "clear_saved_rows"

@@ -14,6 +14,7 @@ class CounterActions {
    */
   static registerActions(actions) {
     actions.register(CounterActions.readStateAction());
+    actions.register(CounterActions.findBrandAction());
     actions.register(CounterActions.findPriceAction());
     actions.register(CounterActions.saveRowAction());
     actions.register(CounterActions.clearSavedRowsAction());
@@ -42,6 +43,28 @@ class CounterActions {
     await CounterActions.listLoaded();
     const link = typeof document === "undefined" ? null : document.getElementById("pricelist-link")?.href ?? null;
     return { ...App.page.getState(), links: { price_list_site: link } };
+  }
+
+  static findBrandAction() {
+    return {
+      name: "find_brand",
+      description: "Find the salts, strengths and pack of a brand name in a public brand dataset. Pass the brand as the visitor gave it. Returns up to 12 brands whose name starts with it, each with salt, strength, pack and flags. The dataset can be wrong or old: say so, and ask the visitor to check the salt on their strip. To look the price up, pass a result's salt, strength and pack unchanged to website_find_price. Never use a brand's price, and never guess a salt from a brand name yourself. Changes nothing.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name"],
+        properties: {
+          name: { type: "string", minLength: 2, maxLength: 80, description: "The brand name, or its first letters, such as Augmentin." },
+        },
+      },
+      execute: CounterActions.findBrand,
+    };
+  }
+
+  static async findBrand(args) {
+    await CounterActions.listLoaded();
+    return App.page.searchBrands(args.name);
   }
 
   static findPriceAction() {

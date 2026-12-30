@@ -12,5 +12,7 @@
   Access-Control-Allow-Origin: *
 /data/snapshot.json
   Access-Control-Allow-Origin: *
+/data/brands/index.json
+  Access-Control-Allow-Origin: *
 /runtime/sandbox-worker.js
   Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'

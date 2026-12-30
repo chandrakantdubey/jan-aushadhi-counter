@@ -390,30 +390,30 @@ export class Matcher {
    *
    * :param input: {salt, strength, pack, price, perMonth}. salt is required. price is the strip
    *   price in rupees, perMonth the units taken a month. Both are optional.
-   * :return: {status, list, query, rows, related, row, gap, month, notes, suggestions}. status is one of
+   * :return: {status, list, query, rows, related, row, gap, month, notes, noteCodes, suggestions}. status is one of
    *   exact, no_price, choose, pack_missing, strength_missing, variant_only, miss, invalid.
    */
   lookup(input) {
-    const base = { list: this.info(), rows: [], related: [], row: null, gap: null, month: null, notes: [], suggestions: [] };
+    const base = { list: this.info(), rows: [], related: [], row: null, gap: null, month: null, notes: [], noteCodes: [], suggestions: [] };
     const salt = String(input.salt ?? "").trim();
     if (!salt) {
-      return { ...base, status: "invalid", reason: "Type the salt printed on the strip." };
+      return { ...base, status: "invalid", reasonCode: "salt_required", reason: "Type the salt printed on the strip." };
     }
     const price = Matcher.amount(input.price);
     if (price === "bad") {
-      return { ...base, status: "invalid", reason: "The strip price must be a number of rupees." };
+      return { ...base, status: "invalid", reasonCode: "price_bad", reason: "The strip price must be a number of rupees." };
     }
     const perMonth = Matcher.amount(input.perMonth);
     if (perMonth === "bad" || perMonth === 0) {
-      return { ...base, status: "invalid", reason: "Units a month must be a number above zero." };
+      return { ...base, status: "invalid", reasonCode: "per_month_bad", reason: "Units a month must be a number above zero." };
     }
     const query = Parser.parseQuery(salt, String(input.strength ?? ""));
     if (query.components.length === 0) {
-      return { ...base, status: "invalid", reason: "Type the salt printed on the strip." };
+      return { ...base, status: "invalid", reasonCode: "salt_required", reason: "Type the salt printed on the strip." };
     }
     const strengthsTyped = query.components.filter((component) => component.strength !== null).length;
     if (strengthsTyped > 0 && strengthsTyped !== query.components.length) {
-      return { ...base, status: "invalid", reason: `The strip has ${query.components.length} salts. Type one strength for each, in the same order.` };
+      return { ...base, status: "invalid", reasonCode: "strength_count", reasonArgs: { n: query.components.length }, reason: `The strip has ${query.components.length} salts. Type one strength for each, in the same order.` };
     }
     const packKey = Pack.key(input.pack);
     const packTyped = String(input.pack ?? "").trim() !== "";
@@ -439,6 +439,7 @@ export class Matcher {
     result.related = Matcher.toRows(related);
     if (related.length > 0) {
       result.notes.push("The list also has this salt and strength in another release type or form. Check the strip.");
+      result.noteCodes.push("other_release");
     }
     const complete = strengthsTyped > 0 && packTyped;
     const byPack = packTyped ? narrowed.filter((entry) => entry.packKey === packKey) : narrowed;
@@ -465,6 +466,7 @@ export class Matcher {
       };
     } else if (perMonth !== null) {
       detail.notes.push("This pack is not counted in tablets or capsules, so a month's cost is not worked out.");
+      detail.noteCodes.push("month_uncounted");
     }
     return { ...detail, status: "exact" };
   }

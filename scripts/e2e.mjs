@@ -50,7 +50,8 @@ class Tab {
       }
       await sleep(100);
     }
-    throw new Error(`Timed out waiting for ${what}.`);
+    const where = await this.eval(`location.href + " | hidden=" + document.getElementById("shared")?.hidden + " | " + document.readyState`).catch((error) => String(error));
+    throw new Error(`Timed out waiting for ${what}. Page: ${where}. Errors: ${JSON.stringify(this.errors)}`);
   }
 
   async fill(values) {
@@ -144,7 +145,7 @@ async function main() {
 
     await step("saving a row keeps it in this browser, and clearing asks first", async () => {
       await tab.click("#sample");
-      await tab.eval(`[...document.querySelectorAll("#result button")].find((b) => b.textContent === "Save this row").click()`);
+      await tab.eval(`[...document.querySelectorAll("#result button")].find((b) => b.textContent === "Save to my medicines").click()`);
       assert.match(await tab.text("#saved-list"), /Aceclofenac 100mg and Paracetamol 325mg Tablets/);
       assert.equal(await tab.eval(`document.getElementById("clear-saved").disabled`), false);
       await tab.click("#clear-saved");
@@ -154,7 +155,7 @@ async function main() {
       assert.match(await tab.text("#saved-list"), /Aceclofenac/);
       await tab.click("#clear-saved");
       await tab.click("#clear-confirm");
-      await tab.waitFor(`document.getElementById("saved-list").innerText.includes("No rows saved yet")`, "the saved list to empty");
+      await tab.waitFor(`document.getElementById("saved-list").innerText.includes("No medicines saved yet")`, "the saved list to empty");
     });
 
     await step("the price-list site is contacted only after the visitor agrees", async () => {
@@ -181,6 +182,63 @@ async function main() {
       assert.match(text, /Code 1, 10's, ₹10\.32/);
       assert.match(text, /the hashes match/);
       assert.ok(tab.requests.some((url) => url.startsWith("http://localhost:8081/bridge/action-bridge.html")));
+    });
+
+    await step("a brand name fills the form from the brand index, and the visitor still presses Find", async () => {
+      await tab.click("#reset");
+      await tab.click("#open-brand");
+      assert.equal(await tab.eval(`document.getElementById("brand-panel").hidden`), false);
+      await tab.fill({ brand: "Augmentin 625" });
+      await tab.eval(`document.getElementById("brand").dispatchEvent(new Event("input"))`);
+      await tab.waitFor(`document.querySelectorAll("#brand-list li").length > 0`, "brand suggestions");
+      assert.match(await tab.text("#brand-list"), /Augmentin 625 Duo Tablet/);
+      await tab.eval(`document.querySelector("#brand-list li").click()`);
+      assert.equal(await tab.eval(`document.getElementById("salt").value`), "Amoxycillin + Clavulanic Acid");
+      assert.equal(await tab.eval(`document.getElementById("strength").value`), "500mg + 125mg");
+      assert.match(await tab.text("#fill-banner"), /Check every field against your strip/);
+      assert.match(await tab.text("#result"), /Nothing has been looked up yet/);
+      assert.ok(tab.requests.some((url) => /\/data\/brands\/au\.json/.test(url)), "only the au file was fetched");
+      assert.ok(!tab.requests.some((url) => /\/data\/brands\/ce\.json/.test(url)));
+    });
+
+    await step("the page switches to Hindi and Marathi and keeps the choice", async () => {
+      await tab.eval(`(() => { const select = document.getElementById("lang"); select.value = "hi"; select.dispatchEvent(new Event("change")); })()`);
+      assert.match(await tab.text("h1"), /क्या आपके हाथ की स्ट्रिप महँगी है/);
+      assert.equal(await tab.eval(`document.documentElement.lang`), "hi");
+      await tab.click("#sample");
+      assert.match(await tab.text("#result"), /एक आधिकारिक पंक्ति मिली/);
+      assert.match(await tab.text("#result"), /₹3\.68/);
+      await tab.eval(`(() => { const select = document.getElementById("lang"); select.value = "mr"; select.dispatchEvent(new Event("change")); })()`);
+      assert.match(await tab.text("#answer-heading"), /अधिकृत यादीचे उत्तर/);
+      assert.equal(await tab.eval(`localStorage.getItem("janaushadhi.lang")`), "mr");
+      await tab.eval(`(() => { const select = document.getElementById("lang"); select.value = "en"; select.dispatchEvent(new Event("change")); })()`);
+    });
+
+    await step("a result link and a shared list link open on their own, with nothing saved until added", async () => {
+      await tab.eval(`localStorage.clear()`);
+      await tab.cdp.send("Page.navigate", { url: "about:blank" });
+      await sleep(300);
+      await tab.cdp.send("Page.navigate", { url: COUNTER + "#salt=Tolvaptan&strength=15mg&pack=4%27s&price=100" });
+      await tab.waitFor(`document.getElementById("result").innerText.includes("₹80.00")`, "the link's lookup");
+      assert.match(await tab.text("#result"), /₹20\.00 above/);
+      await tab.cdp.send("Page.navigate", { url: "about:blank" });
+      await sleep(300);
+      await tab.cdp.send("Page.navigate", { url: COUNTER + "#b=1:14:60,145:9.5:30,99998:1:1" });
+      await tab.waitFor(`!document.getElementById("shared").hidden && document.querySelector("#shared-list table")`, "the shared list");
+      const text = await tab.text("#shared");
+      assert.match(text, /Aceclofenac 100mg and Paracetamol 325mg Tablets/);
+      assert.match(text, /Metformin Hydrochloride Tablets IP 500mg/);
+      assert.match(text, /1 rows in the link are not on this list/);
+      assert.match(await tab.text("#saved-list"), /No medicines saved yet/);
+      await tab.click("#shared-add");
+      assert.match(await tab.text("#saved-list"), /Aceclofenac/);
+      assert.match(await tab.text("#saved-totals"), /Difference over 12 months/);
+      assert.equal(await tab.eval(`document.getElementById("shared").hidden`), true);
+    });
+
+    await step("the page is installable: manifest, icons and a service worker that takes control", async () => {
+      assert.equal(await tab.eval(`fetch(document.querySelector('link[rel=manifest]').href).then((r) => r.json()).then((m) => m.icons.length === 2 && m.display === "standalone")`), true);
+      await tab.waitFor(`navigator.serviceWorker.getRegistration().then((r) => !!r && !!r.active)`, "the service worker");
     });
 
     await step("no horizontal scroll at phone width, and the page has no script errors", async () => {

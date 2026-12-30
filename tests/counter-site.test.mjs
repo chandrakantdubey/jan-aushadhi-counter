@@ -24,6 +24,9 @@ const { registerActions } = await import(new URL("site-actions.js", SITE).href);
 const { AssistantMount } = await import(new URL("site.js", SITE).href);
 const { PartnerClient } = await import(new URL("js/partner.js", SITE).href);
 const { CounterPage } = await import(new URL("js/counter-page.js", SITE).href);
+const { PhotoReader } = await import(new URL("js/photo.js", SITE).href);
+const { BrandIndex } = await import(new URL("js/brands.js", SITE).href);
+const { createHash } = await import("node:crypto");
 
 App.page.load(snapshot);
 
@@ -97,7 +100,7 @@ test("the network is valid, grounded, and keeps its partner rules", async () => 
   ]) {
     assert.ok(front.instructions.includes(rule), `The front agent lost: ${rule}`);
   }
-  assert.ok(front.instructions.includes("Never put the strip price or the monthly count in it"));
+  assert.ok(front.instructions.includes("never the strip price or monthly count"));
   assert.equal(manifest.peer_policy.mode, "closed");
   assert.equal(JSON.stringify(config).includes("TODO"), false);
 });
@@ -121,7 +124,7 @@ test("every agentTools name is a registered action, and only the irreversible on
   const keeper = network.getAgentSpec("saved_rows_keeper");
   assert.ok(keeper.tools.includes("website_clear_saved_rows"));
   const effects = Object.fromEntries(registry.catalog(Harness.scope).map((entry) => [entry.name, entry.effect]));
-  assert.deepEqual(effects, { get_counter_state: "read", find_price: "write", save_row: "write", clear_saved_rows: "irreversible" });
+  assert.deepEqual(effects, { get_counter_state: "read", find_brand: "read", find_price: "write", save_row: "write", clear_saved_rows: "irreversible" });
 });
 
 test("the front agent reads the state through a website tool, within the call budget", async (t) => {
@@ -351,4 +354,83 @@ test("a front agent that is offered the partner tool gets it by the URL's last n
   const table = await buildToolTable(ctx, spec, [], null);
   assert.ok(table.toolByName.has("price_list_desk"));
   assert.ok(table.toolByName.has("saved_rows_keeper"));
+});
+
+test("a saved list from the first version is upgraded, and a damaged one is dropped", () => {
+  const old = JSON.stringify([{ code: 1, name: "Aceclofenac 100mg and Paracetamol 325mg Tablets", pack: "10's", mrp: 10.32, typed: 14, listDate: "2026-12-30" }]);
+  const store = new Map([[CounterPage.OLD_STORAGE_KEY, old]]);
+  const page = new CounterPage({ getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) });
+  assert.equal(page.saved.length, 1);
+  assert.equal(page.saved[0].perMonth, null);
+  assert.equal(page.saved[0].count, 10);
+});
+
+test("a saved medicine can be removed, and a list from a link is added once", () => {
+  const page = new CounterPage(null);
+  page.load(snapshot);
+  const { entries, unknown } = page.resolveList([{ code: 1, typed: 14, perMonth: 60 }, { code: 145, typed: null, perMonth: null }, { code: 99998, typed: 1, perMonth: 1 }]);
+  assert.equal(entries.length, 2);
+  assert.equal(unknown, 1);
+  assert.equal(page.addEntries(entries).added, 2);
+  assert.equal(page.addEntries(entries).added, 0);
+  assert.equal(page.getState().totals.counted, 1);
+  assert.equal(page.remove(5).ok, false);
+  assert.equal(page.remove(0).ok, true);
+  assert.equal(page.getState().saved.length, 1);
+});
+
+test("a brand fills the form but looks nothing up, and brand search needs the index", async () => {
+  const page = new CounterPage(null);
+  page.load(snapshot);
+  assert.equal((await page.searchBrands("Augmentin")).ok, false);
+  page.fillFromBrand({ name: "Augmentin 625 Duo Tablet", salt: "Amoxycillin + Clavulanic Acid", strength: "500mg + 125mg", pack: "strip of 10 tablets" });
+  const state = page.getState();
+  assert.equal(state.form.salt, "Amoxycillin + Clavulanic Acid");
+  assert.equal(state.answer, null);
+  assert.deepEqual(state.fill, { source: "brand", name: "Augmentin 625 Duo Tablet" });
+  page.lookup(state.form);
+  assert.equal(page.getState().fill, null);
+});
+
+test("find_brand returns the dataset's salts and the model is told not to guess", async () => {
+  const brandDir = new URL("data/brands/", SITE);
+  const index = JSON.parse(await readFile(new URL("index.json", brandDir), "utf8"));
+  App.page.brands = new BrandIndex((key) => readFile(new URL(`${key}.json`, brandDir), "utf8"), index, async (text) => createHash("sha256").update(text).digest("hex"));
+  const registry = await Harness.registry();
+  const receipt = await Harness.run(registry, "find_brand", { name: "Augmentin 625" });
+  assert.equal(receipt.result.ok, true);
+  assert.equal(receipt.result.brands[0].salt, "Amoxycillin + Clavulanic Acid");
+  const loaded = await Harness.load();
+  const front = loaded.network.getAgentSpec("counter_assistant");
+  assert.ok(front.instructions.includes("Never guess a salt"));
+  assert.ok(front.tools.includes("website_find_brand"));
+});
+
+test("the photo reply is read strictly, and an unsure or empty reply fills nothing", () => {
+  assert.deepEqual(PhotoReader.parse('```json\n{"salt":"Paracetamol","strength":"500mg","pack":"10\'s","price":"Rs. 15.5"}\n```'), { salt: "Paracetamol", strength: "500mg", pack: "10's", price: 15.5 });
+  assert.equal(PhotoReader.parse('{"salt":"","strength":"500mg"}'), null);
+  assert.equal(PhotoReader.parse("I cannot read it"), null);
+  assert.equal(PhotoReader.parse("{broken"), null);
+  assert.equal(PhotoReader.parse('{"salt":"A","price":""}').price, null);
+});
+
+test("the photo goes only to the visitor's router, needs their key, and never looks anything up", async () => {
+  const manifest = { llm_router: { base_url: "https://api.otari.ai/api/v1", byok_router: "https://api.otari.ai/api/v1", mock: false } };
+  const noKey = await PhotoReader.read({ file: {}, engine: { byokKey: "" }, manifest, model: "m", prepare: async () => "data:image/jpeg;base64,AA" });
+  assert.equal(noKey.code, "nokey");
+  const sent = [];
+  const llm = { chat: async (request) => { sent.push(request); return { content: '{"salt":"Metformin","strength":"500mg","pack":"10\'s","price":9}' }; } };
+  const read = await PhotoReader.read({ file: {}, engine: { byokKey: "k" }, manifest, model: "vision-model", prepare: async () => "data:image/jpeg;base64,AA", llm });
+  assert.equal(read.ok, true);
+  assert.equal(read.fields.salt, "Metformin");
+  assert.equal(sent[0].model, "vision-model");
+  assert.equal(sent[0].messages[0].content[1].type, "image_url");
+  assert.deepEqual(sent[0].tools, []);
+  const failing = await PhotoReader.read({ file: {}, engine: { byokKey: "k" }, manifest, model: "m", prepare: async () => "x", llm: { chat: async () => { throw new Error("This model does not accept images"); } } });
+  assert.deepEqual([failing.ok, failing.code], [false, "failed"]);
+  const page = new CounterPage(null);
+  page.load(snapshot);
+  page.fillFromPhoto(read.fields);
+  assert.equal(page.getState().answer, null);
+  assert.equal(page.getState().form.price, "9");
 });

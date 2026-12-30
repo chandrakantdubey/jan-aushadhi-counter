@@ -1,6 +1,7 @@
 // Starts the price-list site in the browser. The logic lives in js/list-page.js. site-actions.js
 // imports App from here, by this one URL, so the page and the agent share one page object.
 import { ListPage } from "./js/list-page.js";
+import { I18n } from "./js/i18n.js";
 import { ListView } from "./js/list-view.js";
 import { Snapshot } from "./js/snapshot.js";
 
@@ -24,7 +25,8 @@ export class App {
    * :return: A promise that resolves once the page answers.
    */
   static async start() {
-    const view = new ListView(document);
+    const i18n = new I18n(typeof localStorage === "undefined" ? null : localStorage, navigator.languages);
+    const view = new ListView(document, i18n);
     try {
       const response = await fetch(new URL("./data/snapshot.json", import.meta.url));
       if (!response.ok) {
@@ -36,10 +38,20 @@ export class App {
       }
       App.page = new ListPage(snapshot);
       view.mount(App.page);
+      App.registerWorker();
     } catch (error) {
       console.error("The official list could not be loaded", error);
-      view.fail("The official list could not be loaded or failed its hash check. Reload the page to try again.");
+      view.fail(view.t("list.failed"));
       throw error;
+    }
+  }
+
+  /**
+   * Register the service worker, so the page opens with no network after the first visit.
+   */
+  static registerWorker() {
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register(new URL("./sw.js", import.meta.url)).catch((error) => console.warn("No service worker", error));
     }
   }
 

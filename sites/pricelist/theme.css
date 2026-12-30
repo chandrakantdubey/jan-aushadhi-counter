@@ -1,2 +1,15 @@
-:root { --brand: #0b4f6c; --brand-soft: #e3eff5; }
+@media (prefers-color-scheme: light) {
+  :root { --brand: #0b4f6c; --brand-strong: #083b52; --brand-soft: #e3eff5; }
+}
+@media (prefers-color-scheme: dark) {
+  :root { --brand: #62b8da; --brand-strong: #8acbe6; --brand-ink: #06232f; --brand-soft: #13303d; }
+  .hero { background: linear-gradient(135deg, #0a3447 0%, #0e4a63 100%); }
+}
+@media (prefers-color-scheme: light) {
+  .hero { background: linear-gradient(135deg, #0b4f6c 0%, #136f94 100%); }
+}
 #agent-app { --ns-primary: #0b4f6c; --ns-accent: #0b4f6c; --ns-msgbg: #edf3f6; }
+@media (prefers-color-scheme: dark) {
+  #agent-app { --ns-bg: #15211d; --ns-fg: #e8efec; --ns-border: #2c3d36; --ns-panelbg: #15211d; --ns-msgbg: #1e2f29; --ns-muted: #a3b3ab; --ns-primary: #1f7a5e; --ns-accent: #1f7a5e; }
+  #agent-app input, #agent-app textarea, #agent-app select { background: #0f1a16; color: #e8efec; border-color: #46594f; }
+}

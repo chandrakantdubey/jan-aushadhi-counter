@@ -77,7 +77,9 @@ export async function withChrome(chrome, work) {
   try {
     return await work(await Cdp.connect(port));
   } finally {
+    const exited = new Promise((resolve) => child.once("exit", resolve));
     child.kill("SIGKILL");
-    await rm(profile, { recursive: true, force: true });
+    await exited;
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 }

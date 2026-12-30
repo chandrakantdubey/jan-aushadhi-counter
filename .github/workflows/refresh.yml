@@ -1,0 +1,43 @@
+name: refresh-list
+on:
+  schedule:
+    - cron: "17 3 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          path: agentic-web
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the official list again
+        run: node scripts/scrape_snapshot.mjs --chrome google-chrome
+      - name: Read the brand dataset again
+        run: node scripts/build_brands.mjs
+      - name: Build and test
+        run: |
+          npm test
+          npm run build
+        env:
+          AGENTIC_WEB_SKILL: ${{ github.workspace }}/agentic-web/skills/agentify-website
+      - name: Open a pull request when something changed
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: refresh-list
+          title: Refresh the official list and brand data
+          commit-message: Refresh the official list and brand data
+          body: |
+            The monthly job read the official Product and MRP List and the brand dataset again.
+            The scraper refuses to write the list unless the known rows are present and drug codes are unique.
+            Tests and the production build passed. Review the diff of data/snapshot.json before merging.
+          add-paths: |
+            data/**
+            deploy/**
