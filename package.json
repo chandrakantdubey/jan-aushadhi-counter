@@ -1,0 +1,18 @@
+{
+  "name": "jan-aushadhi-counter",
+  "version": "1.0.0",
+  "description": "Jan Aushadhi counter and price-list: two open agentic websites that compare a medicine strip with the official generic price list.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs --env prod",
+    "build:local": "node scripts/build.mjs --env local",
+    "snapshot": "node scripts/scrape_snapshot.mjs",
+    "serve": "node scripts/serve_local.mjs",
+    "test": "node scripts/build.mjs --env local && node --test \"tests/*.test.mjs\"",
+    "e2e": "node scripts/e2e.mjs",
+    "check:local": "node scripts/check_local.mjs"
+  }
+}
