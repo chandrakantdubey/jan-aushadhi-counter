@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "jan_aushadhi_counter"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

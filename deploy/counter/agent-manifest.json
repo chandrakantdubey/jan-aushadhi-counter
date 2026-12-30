@@ -1,0 +1,83 @@
+{
+  "brand": "Jan Aushadhi counter",
+  "networks": [
+    {
+      "name": "jan_aushadhi_counter",
+      "front_man": "counter_assistant",
+      "hocon": "./jan_aushadhi_counter.network.json",
+      "description": "Look up a medicine strip on the official Jan Aushadhi list: the matching row, the official MRP and the rupee gap against the price on your strip.",
+      "tags": [
+        "agentified-website",
+        "medicine-prices",
+        "india"
+      ],
+      "sample_queries": [
+        "My strip says Aceclofenac 100mg and Paracetamol 325mg, 10's, Rs 14. What is the official price?",
+        "What does Metformin Hydrochloride 500mg cost on the list, pack of 10?",
+        "Save that row.",
+        "Ask the price-list site whether it has the same row.",
+        "Should I stop taking my blood pressure tablet and switch to a generic?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://bluerabbit1504.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the price-list site in allowed_peers, after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "jan_aushadhi_counter",
+    "front_man": "counter_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b5d46"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "jan_aushadhi_counter",
+        "front_man": "counter_assistant",
+        "aliases": [
+          "jan_aushadhi_counter",
+          "counter_assistant"
+        ],
+        "url": "jan_aushadhi_counter"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_counter_state",
+      "find_price",
+      "save_row",
+      "clear_saved_rows"
+    ]
+  }
+}

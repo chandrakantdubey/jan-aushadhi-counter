@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jan Aushadhi counter: official generic price for the strip in your hand</title>
+  <meta name="description" content="Enter the salt, strength, pack and price printed on a medicine strip. The counter finds the same salt, strength and pack on the official Jan Aushadhi list and shows the rupee gap.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="counter.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#strip">Skip to the strip form</a>
+  <header class="masthead">
+    <div class="wrap">
+      <p class="eyebrow">Open Agentic Web Challenge entry</p>
+      <h1>Jan Aushadhi counter</h1>
+      <p class="lede">Enter the salt, strength, pack and price printed on the strip you were offered. The counter finds the same salt, strength and pack on the official Jan Aushadhi list and shows the rupee gap. Code does the matching and the subtraction.</p>
+      <p class="lede-links"><a href="#assistant">Ask the assistant</a> <span aria-hidden="true">/</span> <a id="pricelist-link" href="https://bluerabbit1504.github.io/">Price-list site</a> <span aria-hidden="true">/</span> <a href="https://github.com/chandrakantdubey/jan-aushadhi-counter">Source</a></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="strip" class="panel" aria-labelledby="strip-heading">
+      <h2 id="strip-heading">The strip in your hand</h2>
+      <p class="hint">Read the salt, not the brand name. A brand name alone is not matched.</p>
+      <form id="strip-form" novalidate>
+        <div class="field">
+          <label for="salt">Salt or salts</label>
+          <input id="salt" name="salt" type="text" autocomplete="off" placeholder="Aceclofenac + Paracetamol" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="strength">Strength of each salt</label>
+          <input id="strength" name="strength" type="text" autocomplete="off" placeholder="100mg + 325mg" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="pack">Pack</label>
+          <input id="pack" name="pack" type="text" autocomplete="off" placeholder="10's, 15 g, 100 ml" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="price">Price on the strip (rupees)</label>
+          <input id="price" name="price" type="text" inputmode="decimal" autocomplete="off" placeholder="14.00">
+        </div>
+        <div class="field">
+          <label for="per-month">Tablets or capsules in a month <span class="optional">(optional)</span></label>
+          <input id="per-month" name="per-month" type="text" inputmode="numeric" autocomplete="off" placeholder="60">
+        </div>
+        <div class="actions">
+          <button type="submit" id="find" class="primary">Find the official price</button>
+          <button type="button" id="sample" class="secondary">Use the sample strip</button>
+          <button type="button" id="reset" class="plain">Clear the form</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="answer" class="panel" aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Official list answer</h2>
+      <div id="result" role="region" aria-live="polite" tabindex="-1"></div>
+    </section>
+
+    <section id="saved" class="panel" aria-labelledby="saved-heading">
+      <h2 id="saved-heading">Saved rows</h2>
+      <p class="hint">Rows you save stay in this browser only.</p>
+      <div id="saved-list"></div>
+      <p><button type="button" id="clear-saved" class="secondary">Clear saved rows</button></p>
+    </section>
+
+    <section id="about" class="panel" aria-labelledby="about-heading">
+      <h2 id="about-heading">What this answer is and is not</h2>
+      <ul class="plain-list">
+        <li id="list-line">The official list has not loaded yet.</li>
+        <li>A Jan Aushadhi Kendra may be out of stock of the product.</li>
+        <li>Whether to change a medicine is a question for your doctor or your pharmacist. The counter does not advise a change.</li>
+        <li>Rows with no MRP on the list are still under process, so they get no price.</li>
+        <li>This is an independent project. It is not run by the scheme or by any Kendra.</li>
+      </ul>
+    </section>
+
+    <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the counter</h2>
+      <p>The form above works with no AI key. The assistant can read a pasted strip into the form, look it up, save the row, and, after you agree, ask the price-list site on a second origin for the same row.</p>
+      <p class="assistant-note">Your messages and the page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant... If this message stays, the assistant could not load. You can still use the form above.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p>Prices come from the official Product and MRP List at <a href="https://janaushadhi.gov.in/product-portfolio/product-mrp-list">janaushadhi.gov.in</a>, captured on the date shown above and pinned by SHA-256. Code is Apache-2.0.</p>
+  </footer>
+
+  <dialog id="peer-dialog" class="modal" aria-labelledby="peer-title">
+    <h2 id="peer-title" tabindex="-1">Ask the price-list site?</h2>
+    <p id="peer-sentence"></p>
+    <dl class="facts">
+      <dt>Site</dt><dd id="peer-site"></dd>
+      <dt>Sent</dt><dd id="peer-request"></dd>
+      <dt>Not sent</dt><dd>The price on your strip, your monthly count and anything else you typed.</dd>
+    </dl>
+    <div class="actions">
+      <button type="button" id="peer-allow" class="primary">Ask the price-list site</button>
+      <button type="button" id="peer-decline" class="plain">Do not ask</button>
+    </div>
+  </dialog>
+
+  <dialog id="clear-dialog" class="modal" aria-labelledby="clear-title">
+    <h2 id="clear-title" tabindex="-1">Clear all saved rows?</h2>
+    <p id="clear-sentence"></p>
+    <div class="actions">
+      <button type="button" id="clear-confirm" class="danger">Clear the saved rows</button>
+      <button type="button" id="clear-cancel" class="plain">Keep the saved rows</button>
+    </div>
+  </dialog>
+</body>
+</html>

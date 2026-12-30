@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "price_list_desk"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

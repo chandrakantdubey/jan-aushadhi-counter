@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "jan_aushadhi_counter",
+      "front_man": "counter_assistant",
+      "aliases": [
+        "jan_aushadhi_counter",
+        "counter_assistant"
+      ],
+      "url": "jan_aushadhi_counter"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

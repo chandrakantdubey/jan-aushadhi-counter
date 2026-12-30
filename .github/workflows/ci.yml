@@ -1,0 +1,27 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          path: agentic-web
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        run: npm test
+        env:
+          AGENTIC_WEB_SKILL: ${{ github.workspace }}/agentic-web/skills/agentify-website
+      - name: Production build matches deploy/
+        run: |
+          npm run build
+          git diff --exit-code deploy
+        env:
+          AGENTIC_WEB_SKILL: ${{ github.workspace }}/agentic-web/skills/agentify-website

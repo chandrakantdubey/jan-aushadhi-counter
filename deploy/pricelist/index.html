@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jan Aushadhi price list: the dated official MRP table</title>
+  <meta name="description" content="The official Jan Aushadhi Product and MRP List as a dated, hash-pinned table, with a bridge other agentic websites can read.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="pricelist.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#browse">Skip to the list</a>
+  <header class="masthead">
+    <div class="wrap">
+      <p class="eyebrow">Open Agentic Web Challenge entry, second origin</p>
+      <h1>Jan Aushadhi price list</h1>
+      <p class="lede">The official Product and MRP List as a dated table. Every row has its drug code, generic name, pack, MRP and group. The file is pinned by SHA-256, and other agentic websites can read a row through this site's bridge.</p>
+      <p class="lede-links"><a href="#assistant">Ask the assistant</a> <span aria-hidden="true">/</span> <a href="https://github.com/chandrakantdubey/jan-aushadhi-counter">Source</a> <span aria-hidden="true">/</span> <a id="counter-link" href="https://chandrakantdubey.github.io/jan-aushadhi-counter">Jan Aushadhi counter</a></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="about" class="panel" aria-labelledby="about-heading">
+      <h2 id="about-heading">The file</h2>
+      <dl class="facts">
+        <dt>Captured</dt><dd id="info-date">Loading...</dd>
+        <dt>Rows</dt><dd id="info-rows">Loading...</dd>
+        <dt>SHA-256 of the rows</dt><dd id="info-hash" class="mono">Loading...</dd>
+        <dt>Source</dt><dd><a id="info-source" href="https://janaushadhi.gov.in/product-portfolio/product-mrp-list">janaushadhi.gov.in</a></dd>
+      </dl>
+      <div class="actions">
+        <button type="button" id="verify" class="secondary">Verify the hash in this browser</button>
+        <button type="button" id="download-csv" class="secondary">Download CSV</button>
+        <button type="button" id="download-json" class="secondary">Download JSON</button>
+      </div>
+      <p id="verify-result" role="status" class="hint"></p>
+      <p class="hint">The official page limits cross-site reads, so a browser on another site cannot fetch the live list. This file is a copy taken on the date above. A row with no MRP is still under process on the official list.</p>
+    </section>
+
+    <section id="browse" class="panel" aria-labelledby="browse-heading">
+      <h2 id="browse-heading">Browse the list</h2>
+      <form id="search-form" novalidate>
+        <div class="field">
+          <label for="query">Salt, drug code or group</label>
+          <input id="query" name="query" type="search" autocomplete="off" placeholder="metformin" spellcheck="false">
+        </div>
+        <div class="actions"><button type="submit" class="primary">Show rows</button></div>
+      </form>
+      <p id="table-status" class="hint" role="status">Loading the list...</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Code</th><th scope="col">Generic name</th><th scope="col">Pack</th><th scope="col">MRP</th><th scope="col">Group</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p><button type="button" id="more" class="secondary" hidden>Show more rows</button></p>
+      <details>
+        <summary>Rows by group</summary>
+        <ul id="groups" class="plain-list"></ul>
+      </details>
+    </section>
+
+    <section id="share" class="panel" aria-labelledby="share-heading">
+      <h2 id="share-heading">Use it from another site</h2>
+      <p>This site shares three read-only actions through its bridge with every agentic website. They return rows from the file above, with the list date and hash, and take no price, name or personal detail.</p>
+      <ul class="plain-list">
+        <li><code>lookup_row</code>: salt, strength and pack in, the official row out.</li>
+        <li><code>search_list</code>: words in a name, a drug code or a group in, up to 50 rows out.</li>
+        <li><code>get_list_info</code>: the capture date, row counts and hash.</li>
+      </ul>
+      <p>The matcher that powers <code>lookup_row</code> is one file with no imports: <a href="js/matcher.js">js/matcher.js</a>. Copy it into any site, with <a href="data/snapshot.json">data/snapshot.json</a>, to match a strip without calling this site.</p>
+      <p>Network: <a href="price_list_desk.network.json">price_list_desk.network.json</a>. Manifest: <a href="agent-manifest.json">agent-manifest.json</a>.</p>
+    </section>
+
+    <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the price list</h2>
+      <p>The list above works with no AI key. The assistant reads the same list and can answer questions about a row, the list date or the hash. It only reads.</p>
+      <p class="assistant-note">Your messages and the page's data go to the LLM provider you choose in the settings below.</p>
+      <p id="assistant-status" role="status">Connecting the assistant... If this message stays, the assistant could not load. You can still use the list above.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p>Prices come from the official Product and MRP List at <a href="https://janaushadhi.gov.in/product-portfolio/product-mrp-list">janaushadhi.gov.in</a>. This is an independent project, not run by the scheme. Code is Apache-2.0.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,79 @@
+{
+  "brand": "Jan Aushadhi price list",
+  "networks": [
+    {
+      "name": "price_list_desk",
+      "front_man": "price_list_desk",
+      "hocon": "./price_list_desk.network.json",
+      "description": "Ask about the dated official Jan Aushadhi MRP list: the row for a salt, strength and pack, a drug code, the list date and its hash.",
+      "tags": [
+        "agentified-website",
+        "medicine-prices",
+        "india"
+      ],
+      "sample_queries": [
+        "What is the official MRP for Tolvaptan 15mg?",
+        "Which Metformin Hydrochloride 500mg rows are on the list, and which have no MRP yet?",
+        "When was this list captured and what is its hash?",
+        "Is Crocin on the list?",
+        "Which Kendra near me has it in stock?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "price_list_desk",
+    "front_man": "price_list_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b4f6c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "price_list_desk",
+        "front_man": "price_list_desk",
+        "aliases": [
+          "price_list_desk"
+        ],
+        "url": "price_list_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_list_info",
+      "search_list",
+      "lookup_row"
+    ]
+  }
+}
